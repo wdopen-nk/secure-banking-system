@@ -1,0 +1,38 @@
+name: .NET CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        id: dotnet
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Select the .NET 10 SDK
+        env:
+          SDK_VERSION: ${{ steps.dotnet.outputs.dotnet-version }}
+        run: dotnet new globaljson --sdk-version "$SDK_VERSION"
+
+      - name: Restore dependencies
+        run: dotnet restore SecureBanking.sln
+
+      - name: Build
+        run: dotnet build SecureBanking.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test SecureBanking.sln --configuration Release --no-build
