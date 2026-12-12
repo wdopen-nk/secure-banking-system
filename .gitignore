@@ -1,0 +1,23 @@
+# .NET and Visual Studio
+[Bb]in/
+[Oo]bj/
+.vs/
+.dotnet-local/
+TestResults/
+*.user
+*.suo
+
+# Local settings and secrets
+.env
+.env.*
+appsettings.Local.json
+*.pfx
+*.p12
+
+# SQLite files
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
