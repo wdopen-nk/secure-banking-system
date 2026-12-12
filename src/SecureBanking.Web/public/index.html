@@ -5,11 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Secure Banking System</title>
     <link rel="stylesheet" href="/css/site.css" />
+    <script type="module" src="/js/auth.js"></script>
 </head>
 <body>
     <main>
         <h1>Secure Banking System</h1>
         <p>A Secure Banking System project built with C# for simulating banking with fictional money.</p>
+        <div class="auth-grid">
+            <section aria-labelledby="sign-in-heading">
+                <h2 id="sign-in-heading">Sign in</h2>
+                <form id="sign-in" method="post" action="/api/auth/sign-in">
+                    <label for="sign-in-email">Email</label>
+                    <input id="sign-in-email" name="email" type="email" autocomplete="username" maxlength="254" required />
+                    <label for="sign-in-password">Password</label>
+                    <input id="sign-in-password" name="password" type="password" autocomplete="current-password" maxlength="128" required />
+                    <button type="submit">Sign in</button>
+                    <p class="form-message" role="status"></p>
+                </form>
+            </section>
+            <section aria-labelledby="register-heading">
+                <h2 id="register-heading">Create an account</h2>
+                <form id="register" method="post" action="/api/auth/register">
+                    <label for="register-email">Email</label>
+                    <input id="register-email" name="email" type="email" autocomplete="username" maxlength="254" required />
+                    <label for="register-password">Password</label>
+                    <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="password-hint" required />
+                    <p id="password-hint" class="password-hint">Use at least 12 characters with uppercase and lowercase letters, a number, and a symbol.</p>
+                    <button type="submit">Create account</button>
+                    <p class="form-message" role="status"></p>
+                </form>
+            </section>
+        </div>
     </main>
 </body>
 </html>

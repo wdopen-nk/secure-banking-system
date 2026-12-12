@@ -16,3 +16,53 @@ h1 {
     font-size: clamp(2.25rem, 6vw, 4rem);
     line-height: 1.1;
 }
+
+.auth-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.auth-grid section {
+    padding: 1.25rem;
+    border: 1px solid #c5d6d2;
+    border-radius: .75rem;
+    background: #fff;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+form {
+    display: grid;
+    gap: .5rem;
+}
+
+input,
+button {
+    padding: .55rem .75rem;
+    border: 1px solid #6c837e;
+    border-radius: .35rem;
+    font: inherit;
+}
+
+button {
+    justify-self: start;
+    margin-top: .5rem;
+    color: #fff;
+    background: #184a40;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: wait;
+    opacity: .7;
+}
+
+.password-hint,
+.form-message {
+    margin: 0;
+    font-size: .9rem;
+}

@@ -10,7 +10,7 @@ public sealed class HomePageTests(AuthFixture application) : IClassFixture<AuthF
     {
         using var client = application.CreateBrowser();
         using var response = await client.GetAsync("/");
-        
+
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
 
