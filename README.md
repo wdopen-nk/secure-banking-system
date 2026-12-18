@@ -17,18 +17,17 @@ A C# web application for simulating banking with fictional funds.
 
 ## Overview
 
-Secure Banking System uses ASP.NET Core for the backend, SQLite for persistence, and plain HTML, CSS, and JavaScript for the browser interface. A user can create a demo account, sign in, and view their email on a protected page.
-
-The project is for developers learning how browser forms, authentication, and a database fit together. Run it locally with fictional data to explore the full path from registration through sign-out.
+Secure Banking System uses ASP.NET Core for the backend, SQLite for persistence, and plain HTML, CSS, and JavaScript for the browser interface. Signed-in users can open demo accounts, deposit and withdraw fictional US dollars, and review their balances and recent activity. Each deposit or withdrawal updates the balance and its activity record in the same database transaction.
 
 ## Features
 
 - Email and password registration, sign-in, and sign-out.
-- A protected account page that displays the signed-in user's email.
+- Demo USD accounts with balances and a recent activity list.
+- Deposits and withdrawals with amount validation and an insufficient-funds check.
 - ASP.NET Core Identity password hashing, HTTPS session cookies, and temporary lockout after repeated failed sign-in attempts.
 - Antiforgery tokens on authentication forms.
 - SQLite persistence with EF Core migrations applied at startup.
-- Integration tests for authentication and access controls, with a Release build and test run in GitHub Actions.
+- Integration tests for authentication, account ownership, and balance changes, with a Release build and test run in GitHub Actions.
 
 ## Installation
 
@@ -51,9 +50,13 @@ dotnet run --project src/SecureBanking.Web --no-launch-profile --urls https://lo
 
 ## Usage
 
-Open [https://localhost:7128](https://localhost:7128). Register with a fictional address such as `demo@example.test` and a demo password. Sign in from the home page to open `/account`, then use **Sign out** on the account page to end your session.
+Open [https://localhost:7128](https://localhost:7128). Register with a fictional address such as `demo@example.test` and a demo password, then sign in from the home page.
+
+On the account page, choose **Create demo account**. Select an account, enter a demo amount such as `25.50`, and choose **Deposit** or **Withdraw**. The page shows the current balance and the 10 most recent transactions.
 
 ## API Reference
+
+### Authentication
 
 The authentication API uses cookies over HTTPS.
 
@@ -67,11 +70,33 @@ The authentication API uses cookies over HTTPS.
 
 Registration and sign-in accept JSON such as `{"email":"demo@example.test","password":"Demo-only_9781"}`. Keep the cookies and send the token from `GET /api/auth/csrf` in the `X-CSRF-TOKEN` header with every POST. Fetch a fresh token after signing in or out.
 
+### Bank accounts
+
+These endpoints require a signed-in session. Send the same antiforgery header on account POSTs.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/accounts` | Lists accounts owned by the signed-in user. |
+| `POST /api/accounts` | Creates a demo USD account with a zero balance. Returns `201` with its ID and account number. |
+| `GET /api/accounts/{id}` | Returns the account balance and up to 10 recent transactions. |
+| `POST /api/accounts/{id}/deposits` | Deposits a positive amount and returns `204` on success. |
+| `POST /api/accounts/{id}/withdrawals` | Withdraws a positive amount and returns `204` on success. |
+
+Use the returned `id` in URLs. A deposit or withdrawal accepts a JSON string amount, for example `{"amount":"25.50"}`. Use a dot and up to two decimal places. Responses also use strings for money values. Invalid amounts return `400`. Insufficient funds or a balance limit returns `409`. Missing accounts and accounts owned by other users return `404`.
+
 ## Configuration
 
 The SQLite database defaults to `src/SecureBanking.Web/secure-banking.db`. To use another location, set `ConnectionStrings__Banking` to an SQLite connection string such as `Data Source=C:\data\secure-banking.db` before starting the app. Keep the database outside the `public` directory.
 
 To apply migrations separately, run `dotnet tool restore` and then `dotnet ef database update --project src/SecureBanking.Web`.
+
+## Contributing
+
+Run the integration tests from the repository root before opening a pull request.
+
+```powershell
+dotnet test SecureBanking.sln
+```
 
 ## License
 
