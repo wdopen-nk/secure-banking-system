@@ -21,7 +21,7 @@ internal static class AuthEndpoints
 
         auth.MapGet("/session", GetSession).RequireAuthorization();
 
-        var forms = auth.MapGroup("").AddEndpointFilter(ValidateAntiforgeryAsync);
+        var forms = auth.MapGroup("").AddEndpointFilter(AntiforgeryFilter.ValidateAsync);
 
         forms.MapPost("/register", RegisterAsync);
         forms.MapPost("/sign-in", SignInAsync);
@@ -35,23 +35,6 @@ internal static class AuthEndpoints
                 return Results.File(accountPage, "text/html; charset=utf-8");
             })
             .RequireAuthorization();
-    }
-
-    private static async ValueTask<object?> ValidateAntiforgeryAsync(
-        EndpointFilterInvocationContext invocation, EndpointFilterDelegate next)
-    {
-        var context = invocation.HttpContext;
-        var antiforgery = context.RequestServices.GetRequiredService<IAntiforgery>();
-
-        if (!await antiforgery.IsRequestValidAsync(context))
-        {
-            return Results.Problem(
-                title: "The form session expired. Please try again.",
-                statusCode: StatusCodes.Status400BadRequest
-            );
-        }
-
-        return await next(invocation);
     }
 
     private static async Task<IResult> RegisterAsync(Credentials credentials, UserManager<IdentityUser> users)
