@@ -6,6 +6,7 @@
     <title>Your account | Secure Banking System</title>
     <link rel="stylesheet" href="/css/site.css" />
     <script type="module" src="/js/auth.js"></script>
+    <script type="module" src="/js/accounts.js"></script>
 </head>
 <body>
     <main>
@@ -15,6 +16,33 @@
             <button type="submit">Sign out</button>
             <p class="form-message" role="status"></p>
         </form>
+
+        <section class="account-panel" aria-labelledby="accounts-heading">
+            <h2 id="accounts-heading">Demo bank accounts</h2>
+            <button type="button" id="create-account">Create demo account</button>
+            <p id="account-status" role="status">Loading your accounts…</p>
+
+            <div id="account-details" hidden>
+                <label for="account-select">Account number</label>
+                <select id="account-select"></select>
+                <p>Balance <strong id="account-balance"></strong></p>
+
+                <form id="movement" method="post" aria-label="Move demo funds">
+                    <label for="movement-amount">Demo amount (USD)</label>
+                    <input id="movement-amount" name="amount" inputmode="decimal" maxlength="20"
+                        aria-describedby="movement-hint" required />
+                    <p id="movement-hint" class="password-hint">Use a dot for cents, for example 10.00.</p>
+                    <div class="movement-actions">
+                        <button type="submit" value="deposits">Deposit</button>
+                        <button type="submit" value="withdrawals">Withdraw</button>
+                    </div>
+                </form>
+
+                <h3>Recent activity</h3>
+                <p id="no-activity" hidden>No activity yet.</p>
+                <ul id="recent-activity"></ul>
+            </div>
+        </section>
     </main>
 </body>
 </html>

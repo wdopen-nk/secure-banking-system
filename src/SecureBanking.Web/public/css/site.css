@@ -24,11 +24,30 @@ h1 {
     margin-top: 2rem;
 }
 
-.auth-grid section {
+.auth-grid section,
+.account-panel {
     padding: 1.25rem;
     border: 1px solid #c5d6d2;
     border-radius: .75rem;
     background: #fff;
+}
+
+.account-panel {
+    margin-top: 2rem;
+}
+
+.account-panel label[for="account-select"] {
+    display: block;
+}
+
+.account-panel select {
+    max-width: 100%;
+}
+
+.movement-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
 }
 
 h2 {
@@ -41,6 +60,7 @@ form {
 }
 
 input,
+select,
 button {
     padding: .55rem .75rem;
     border: 1px solid #6c837e;

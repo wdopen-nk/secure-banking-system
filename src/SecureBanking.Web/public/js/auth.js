@@ -1,28 +1,8 @@
-async function submitForm(url, fields) {
-    const tokenResponse = await fetch("/api/auth/csrf", { cache: "no-store" });
-
-    if (!tokenResponse.ok) {
-        throw new Error("Could not start a form session. Please try again.");
-    }
-
-    const { requestToken } = await tokenResponse.json();
-    const response = await fetch(url, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            "X-CSRF-TOKEN": requestToken
-        },
-        body: JSON.stringify(fields)
-    });
-
-    if (!response.ok) {
-        const problem = await response.json().catch(() => null);
-        throw new Error(problem?.title ?? "The request failed. Please try again.");
-    }
-}
+import { getJson, postJson } from "./api.js";
 
 function bindForm(id, onSuccess) {
     const form = document.getElementById(id);
+    
     if (!form) {
         return;
     }
@@ -33,15 +13,20 @@ function bindForm(id, onSuccess) {
     form.addEventListener("submit", async event => {
         event.preventDefault();
         const fields = Object.fromEntries(new FormData(form));
+
         message.textContent = "";
         button.disabled = true;
 
         try {
-            await submitForm(form.action, fields);
+            await postJson(form.action, fields);
             onSuccess(form, message, fields.email);
-        } catch (error) {
+        }
+
+        catch (error) {
             message.textContent = error.message;
-        } finally {
+        }
+
+        finally {
             button.disabled = false;
         }
     });
@@ -60,19 +45,18 @@ bindForm("sign-out", () => window.location.assign("/"));
 const sessionMessage = document.getElementById("session-message");
 
 if (sessionMessage) {
-    const loadError = "Could not load your session. Refresh to try again.";
-
     try {
-        const response = await fetch("/api/auth/session", { cache: "no-store" });
-        if (response.status === 401) {
+        const { email } = await getJson("/api/auth/session");
+        sessionMessage.textContent = `Signed in as ${email}`;
+    } 
+    
+    catch (error) {
+        if (error.status === 401) {
             window.location.replace("/");
-        } else if (response.ok) {
-            const { email } = await response.json();
-            sessionMessage.textContent = `Signed in as ${email}`;
-        } else {
-            sessionMessage.textContent = loadError;
         }
-    } catch {
-        sessionMessage.textContent = loadError;
+
+        else {
+            sessionMessage.textContent = "Could not load your session. Refresh to try again.";
+        }
     }
 }

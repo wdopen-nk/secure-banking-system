@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using SecureBanking.Web.Accounts;
 using SecureBanking.Web.Auth;
 using SecureBanking.Web.Data;
 
@@ -22,6 +23,7 @@ builder.Services.AddDbContext<BankingDbContext>((services, options) =>
 
     options.UseSqlite(connectionString);
 });
+builder.Services.AddScoped<BankAccountService>();
 
 builder.Services.AddIdentityCore<IdentityUser>(options =>
     {
@@ -83,6 +85,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 AuthEndpoints.Map(app);
+AccountEndpoints.Map(app);
 
 await using (var scope = app.Services.CreateAsyncScope())
 {
