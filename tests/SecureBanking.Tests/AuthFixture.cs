@@ -33,9 +33,12 @@ public sealed class AuthFixture : WebApplicationFactory<Program>, IAsyncLifetime
         File.Delete(databasePath);
     }
 
-    public HttpClient CreateBrowser() => CreateClient(new WebApplicationFactoryClientOptions
-    {
-        BaseAddress = new Uri("https://localhost"),
-        AllowAutoRedirect = false
-    });
+    public HttpClient CreateBrowser() => CreateBrowser(this);
+
+    public static HttpClient CreateBrowser(WebApplicationFactory<Program> host) =>
+        host.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false
+        });
 }

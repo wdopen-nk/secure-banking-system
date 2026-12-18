@@ -140,22 +140,8 @@ public sealed class AuthenticationTests(AuthFixture app) : IClassFixture<AuthFix
         Assert.Equal(HttpStatusCode.OK, session.StatusCode);
     }
 
-    private static async Task<HttpResponseMessage> PostAsync(HttpClient browser, string path, object? body = null)
-    {
-        var csrf = await browser.GetFromJsonAsync<CsrfResponse>("/api/auth/csrf");
-        Assert.False(string.IsNullOrEmpty(csrf?.RequestToken));
+    private static Task<HttpResponseMessage> PostAsync(HttpClient browser, string path, object? body = null) =>
+        ApiTestRequests.PostAsync(browser, $"/api/auth{path}", body);
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/auth{path}");
-        request.Headers.Add("X-CSRF-TOKEN", csrf.RequestToken);
-
-        if (body is not null)
-        {
-            request.Content = JsonContent.Create(body);
-        }
-
-        return await browser.SendAsync(request);
-    }
-
-    private sealed record CsrfResponse(string RequestToken);
     private sealed record SessionResponse(string Email);
 }
